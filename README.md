@@ -1,87 +1,56 @@
 # Foot AI : Intelligent Football Analytics
 
 Mini-projet de Machine Learning réalisé dans le cadre du Bachelor Ingénierie informatique et IA (module Machine Learning et Intelligence Artificielle, décembre 2026).
+ Prédiction dela note d'un joueur de football et analyser les profils de joueurs, avec une application web.
 
-> **Statut : en cours.** La préparation des données est terminée. La modélisation et l'analyse sont en cours de développement.
+## Ce que fait le projet
 
-Le projet exploite des données de joueurs de football pour **prédire leur note globale** à partir de leurs statistiques, puis pour **regrouper les joueurs en profils** et les comparer visuellement.
-
-## Objectifs
-
-1. Prédire la note globale d'un joueur à partir de ses statistiques (âge, vitesse, tir, passes, dribble, défense, physique).
-2. Regrouper les joueurs qui ont des profils proches et comparer des joueurs entre eux.
+- **Prédiction de performance** : régression linéaire et Random Forest pour prédire la note globale d'un joueur à partir de ses statistiques.
+- **Analyse des joueurs** : clustering K-Means en 4 profils, radar chart pour comparer deux joueurs, recherche de joueurs similaires.
+- **Application web** : une application Streamlit avec 4 onglets (prédire la note, profil d'un joueur, comparer deux joueurs, joueurs similaires).
+- **Cloud** : application conteneurisée avec Docker.
 
 ## Données
 
-- Source : **Career Mode player datasets - FIFA 15-22** (Kaggle). Le projet utilise les données de la saison FIFA 22 : 19 239 joueurs et plus de 100 attributs.
-- Après sélection des colonnes utiles et suppression des valeurs manquantes (principalement les gardiens de but), **17 041 joueurs** sont exploitables.
-- Le fichier de données (environ 85 Mo) n'est pas inclus dans ce dépôt. Pour reproduire le projet : le télécharger sur Kaggle et le placer dans le même dossier que le notebook.
-
-## Méthodologie
-
-1. Chargement, exploration et nettoyage des données
-2. Visualisation des distributions et des corrélations
-3. Séparation entraînement (80 %) et test (20 %)
-4. Entraînement et comparaison de modèles de régression : régression linéaire et Random Forest, évalués avec le RMSE et le R²
-5. Analyse de l'importance des variables
-6. Clustering K-Means des joueurs et interprétation des profils
-7. Comparaison de joueurs avec des graphiques radar
-
-## Avancement
-
-- [x] Chargement et nettoyage des données
-- [ ] Exploration : distributions et corrélations
-- [ ] Modèles de prédiction (régression linéaire, Random Forest) et évaluation
-- [ ] Importance des variables
-- [ ] Clustering K-Means et interprétation des profils
-- [ ] Graphiques radar de comparaison de joueurs
-- [ ] Rapport du projet
+Jeu de données FIFA 22 (fichier Career Mode player datasets FIFA 15-22, feuille FIFA 22). Après nettoyage, 17 041 joueurs de champ sont utilisés. Le fichier Excel d'origine est trop lourd et n'est pas inclus dans le dépôt.
 
 ## Résultats
 
-À venir (le tableau sera complété après l'entraînement des modèles).
-
 | Modèle | RMSE | R² |
-| --- | --- | --- |
-| Régression linéaire | [valeur] | [valeur] |
-| Random Forest | [valeur] | [valeur] |
+|---|---|---|
+| Régression linéaire | 3,30 | 0,76 |
+| Random Forest | 1,29 | 0,96 |
 
-- Variables les plus influentes sur la note : [à compléter]
-- Nombre de profils (clusters) obtenus : [k] ; interprétation : [à compléter]
+Le Random Forest donne les meilleurs résultats. Le K-Means retrouve des profils proches des vrais postes : 81 % des défenseurs centraux sont dans le même groupe.
 
-## Technologies
+## Structure du projet
 
-Python, pandas, NumPy, scikit-learn, matplotlib, seaborn, Jupyter Notebook (VS Code).
+- `foot_ai.ipynb` : notebook (préparation, modèles, clustering, joueurs similaires)
+- `app/app.py` : application Streamlit
+- `app/Dockerfile` : image Docker de l'application
+- `app/requirements.txt` : bibliothèques de l'application
+- `app/*.joblib` et `app/joueurs.csv` : modèles et données utilisés par l'application
 
-## Installation et exécution
+## Lancer l'application
 
-```bash
-git clone https://github.com/sirajifatimazahra23-png/foot-ai-football-analytics.git
-cd foot-ai-football-analytics
-pip install -r requirements.txt
-jupyter notebook foot_ai.ipynb
-```
-
-Les résultats sont reproductibles grâce à une graine aléatoire fixée (`random_state`).
-
-## Structure du dépôt
+En local :
 
 ```
-foot-ai-football-analytics/
-├── README.md
-├── requirements.txt
-├── .gitignore
-└── foot_ai.ipynb      # notebook Jupyter commenté
+pip install -r app/requirements.txt
+cd app
+python -m streamlit run app.py
 ```
 
-Le fichier de données (Excel) est à placer à côté du notebook ; il est ignoré par Git.
+Avec Docker :
 
-## Perspectives
+```
+cd app
+docker build -t foot-ai .
+docker run -p 8501:8501 foot-ai
+```
 
-- Utiliser des données de plusieurs saisons pour suivre l'évolution des joueurs.
-- Intégrer des statistiques réelles de matchs.
-- Ajouter un tableau de bord Streamlit.
+Puis ouvrir http://localhost:8501.
 
-## Auteure
+## Auteur
 
-Fatima-Zahra Siraji, Bachelor Ingénierie informatique et IA.
+Fatima-zahra Siraji
