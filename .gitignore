@@ -7,5 +7,6 @@ venv/
 *.xlsx
 *.xls
 *.csv
+!app/joueurs.csv
 .DS_Store
 .vscode/
