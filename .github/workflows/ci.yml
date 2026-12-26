@@ -1,0 +1,42 @@
+name: CI Foot AI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Installer les bibliothèques
+        run: pip install -r app/requirements.txt pytest
+      - name: Lancer les tests
+        run: pytest app
+
+  docker:
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire l'image Docker
+        run: docker build -t foot-ai ./app
+      - name: Connexion à GitHub Packages
+        if: github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Envoyer l'image
+        if: github.ref == 'refs/heads/main'
+        run: |
+          docker tag foot-ai ghcr.io/${{ github.repository_owner }}/foot-ai:latest
+          docker push ghcr.io/${{ github.repository_owner }}/foot-ai:latest
